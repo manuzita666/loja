@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teal Elegance - Loja + Dashboard</title>
+    <style>
+        /* === ESTILOS GERAIS === */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        header {
+            background-color: #00bcd4;
+            color: white;
+            padding: 1rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        header h1 {
+            margin: 0;
+            text-align: center;
+            font-size: 2rem;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            background-color: #00bcd4;
+            padding: 0.5rem 0;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            background-color: #00bcd4;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-btn:hover {
+            background-color: #008c9e;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background-color: #008c9e;
+            font-weight: bold;
+        }
+
+        #cart-icon {
+            background-color: #ff4081;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        #cart-icon #cart-count {
+            background-color: white;
+            color: #ff4081;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #products {
+            margin-top: 130px;
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            max-width: 1300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .product {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .product:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .product img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .product h3 {
+            font-size: 1.1rem;
+            margin: 0.8rem 0.5rem;
+            color: #333;
+        }
+
+        .product p {
+            color: #00bcd4;
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin: 0.5rem 0;
+        }
+
+        .product button {
+            background-color: #00bcd4;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            transition: background-color 0.3s;
+        }
+
+        .product button:hover {
+            background-color: #008c9e;
+        }
+
+        /* === MODAL CARRINHO === */
+        #cart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            backdrop-filter: blur(5px);
+        }
+
+        #cart-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        #close-cart {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        #close-cart:hover {
+            color: #333;
+        }
+
+        #cart-items {
+            list-style: none;
+            padding: 0;
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 1rem 0;
+        }
+
+        #cart-items li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #eee;
+            font-size: 1rem;
+        }
+
+        #cart-items li button {
+            background-color: #ff4081;
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        #total {
+            font-weight: bold;
+            font-size: 1.3rem;
+            text-align: right;
+            margin: 1rem 0;
+            color: #00bcd4;
+        }
+
+        .checkout-btn {
+            background-color: #00bcd4;
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .checkout-btn:hover {
+            background-color: #008c9e;
+        }
+
+        /* === DASHBOARD === */
+        #dashboard-section {
+            margin-top: 130px;
+            padding: 2rem;
+            max-width: 1300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #607d8b, #455a64);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .dashboard-header h1 {
+            margin: 0;
+            font-size: 2rem;
+            display: inline;
+        }
+
+        #cart-count-badge {
+            background-color: #ff1744;
+            color: white;
+            border-radius: 50%;
+            padding: 0.3rem 0.7rem;
+            font-size: 0.9rem;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background-color: #fff;
+            padding: 1.5rem;
+            border-radius: 14px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            color: #666;
+            margin: 0 0 0.8rem 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card p {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #00bcd4;
+            margin: 0.5rem 0;
+        }
+
+        .trend {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .trend.up { color: #10b981; }
+        .trend.down { color: #ef4444; }
+
+        .charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            background-color: #fff;
+            padding: 1.5rem;
+            border-radius: 14px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-to-store-btn {
+            background-color: #607d8b;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: block;
+            margin: 1rem auto;
+            transition: background-color 0.3s;
+        }
+
+        .back-to-store-btn:hover {
+            background-color: #455a64;
+        }
+
+        footer {
+            background-color: #00bcd4;
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            margin-top: 3rem;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .charts, .dashboard {
+                grid-template-columns: 1fr;
+            }
+            nav {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <h1>Teal Elegance</h1>
+        <nav>
+            <button data-category="all" onclick="filterCategory('all')" class="nav-btn active">Todos</button>
+            <button data-category="cropped" onclick="filterCategory('cropped')" class="nav-btn">Cropped</button>
+            <button data-category="shorts" onclick="filterCategory('shorts')" class="nav-btn">Shorts</button>
+            <button data-category="calcas" onclick="filterCategory('calcas')" class="nav-btn">Calças</button>
+            <button data-category="vestidos" onclick="filterCategory('vestidos')" class="nav-btn">Vestidos</button>
+            <button id="cart-icon" onclick="openCart()">Carrinho <span id="cart-count">0</span></button>
+            <button id="dashboard-btn" class="nav-btn" onclick="toggleDashboard()">Dashboard</button>
+        </nav>
+    </header>
+
+    <!-- LOJA -->
+    <section id="products"></section>
+
+    <!-- DASHBOARD (JÁ VISÍVEL AO ABRIR) -->
+    <section id="dashboard-section">
+        <div class="dashboard-header">
+            <h1>TEAL ELEGANCE - DASHBOARD <span id="cart-count-badge">0</span></h1>
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <h2>Produtos Totais</h2>
+                <p id="total-products">0</p>
+                <span class="trend up">+0% este mês</span>
+            </div>
+            <div class="card">
+                <h2>Vendas Hoje</h2>
+                <p id="sales-today">R$0,00</p>
+                <span class="trend up">+0% vs ontem</span>
+            </div>
+            <div class="card">
+                <h2>Receita Mensal</h2>
+                <p id="monthly-revenue">R$0,00</p>
+                <span class="trend up">+0% este mês</span>
+            </div>
+            <div class="card">
+                <h2>Novos Clientes</h2>
+                <p id="new-clients">0</p>
+                <span class="trend down">+0% este mês</span>
+            </div>
+        </div>
+
+        <div class="charts">
+            <div class="chart-container">
+                <canvas id="sales-chart"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="inventory-chart"></canvas>
+            </div>
+        </div>
+
+        <button class="back-to-store-btn" onclick="showStore()">Voltar à Loja</button>
+    </section>
+
+    <!-- MODAL CARRINHO -->
+    <div id="cart-modal">
+        <div id="cart-content">
+            <span id="close-cart" onclick="closeCart()">X</span>
+            <h2>Seu Carrinho</h2>
+            <ul id="cart-items"></ul>
+            <p id="total">Total: R$0,00</p>
+            <button class="checkout-btn" onclick="checkout()">Finalizar Compra</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>Teal Elegance - 2025 &copy; Todos os direitos reservados</p>
+    </footer>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // === BANCO DE DADOS (localStorage) ===
+        const db = {
+            getProducts: () => JSON.parse(localStorage.getItem('teal_products')) || [],
+            setProducts: (p) => localStorage.setItem('teal_products', JSON.stringify(p)),
+            getSales: () => JSON.parse(localStorage.getItem('teal_sales')) || [],
+            addSale: (sale) => {
+                const sales = db.getSales();
+                sales.push(sale);
+                localStorage.setItem('teal_sales', JSON.stringify(sales));
+            },
+            getClients: () => parseInt(localStorage.getItem('teal_clients') || '0'),
+            setClients: (c) => localStorage.setItem('teal_clients', c.toString())
+        };
+
+        // Inicializa produtos
+        if (db.getProducts().length === 0) {
+            const initialProducts = [
+                { id: 1, category: 'cropped', name: 'Cropped azul tomara que caia', price: 59.90, image: 'croped1.jpg' },
+                { id: 2, category: 'cropped', name: 'Cropped branco de manga cumprida única', price: 69.90, image: 'croped2.jpg' },
+                { id: 3, category: 'cropped', name: 'Cropped de lastex azul', price: 79.90, image: 'croped3.jpg' },
+                { id: 4, category: 'shorts', name: 'Shorts preto', price: 89.90, image: 'short1.jpg' },
+                { id: 5, category: 'shorts', name: 'Shorts jeans', price: 99.90, image: 'short2.jpg' },
+                { id: 6, category: 'shorts', name: 'Shorts de alfaiataria', price: 109.90, image: 'short3.jpg' },
+                { id: 7, category: 'calcas', name: 'Calça cinza', price: 149.90, image: 'calca1.jpg' },
+                { id: 8, category: 'calcas', name: 'Calça jeans com detalhes de borboleta', price: 159.90, image: 'calca2.jpg' },
+                { id: 9, category: 'calcas', name: 'Calça cargo', price: 169.90, image: 'calca3.jpg' },
+                { id: 19, category: 'vestidos', name: 'Vestido azul', price: 179.90, image: 'vestido.jpg' },
+                { id: 20, category: 'vestidos', name: 'Vestido com amarração no pescoço', price: 199.90, image: 'vestido1.jpg' },
+                { id: 21, category: 'vestidos', name: 'Vestido com flores vermelhas', price: 189.90, image: 'vestido2.jpg' },
+            ];
+            db.setProducts(initialProducts);
+        }
+
+        let products = db.getProducts();
+        let cart = [];
+
+        // === LOJA ===
+        function renderProducts(category = 'all') {
+            const section = document.getElementById('products');
+            section.innerHTML = '';
+            const filtered = category === 'all' ? products : products.filter(p => p.category === category);
+            filtered.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'product';
+                div.innerHTML = `
+                    <img src="${p.image}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/300x300/00bcd4/fff?text=${encodeURIComponent(p.name)}'">
+                    <h3>${p.name}</h3>
+                    <p>R$${p.price.toFixed(2)}</p>
+                    <button onclick="addToCart(${p.id})">Adicionar</button>
+                `;
+                section.appendChild(div);
+            });
+            updateNav(category);
+        }
+
+        function updateNav(cat) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-category="${cat}"]`).classList.add('active');
+        }
+
+        function filterCategory(cat) {
+            renderProducts(cat);
+            showStore();
+        }
+
+        function addToCart(id) {
+            const p = products.find(x => x.id === id);
+            const item = cart.find(x => x.id === id);
+            if (item) item.quantity++;
+            else cart.push({ ...p, quantity: 1 });
+            updateCartCount();
+            alert(`${p.name} adicionado!`);
+        }
+
+        function updateCartCount() {
+            const total = cart.reduce((s, i) => s + i.quantity, 0);
+            document.getElementById('cart-count').textContent = total;
+            document.getElementById('cart-count-badge').textContent = total;
+        }
+
+        function openCart() {
+            const items = document.getElementById('cart-items');
+            items.innerHTML = '';
+            let total = 0;
+            cart.forEach((item, i) => {
+                const li = document.createElement('li');
+                li.innerHTML = `${item.name} - R$${item.price.toFixed(2)} x${item.quantity} <button onclick="removeFromCart(${i})">Remover</button>`;
+                items.appendChild(li);
+                total += item.price * item.quantity;
+            });
+            document.getElementById('total').textContent = `Total: R$${total.toFixed(2)}`;
+            document.getElementById('cart-modal').style.display = 'flex';
+        }
+
+        function removeFromCart(i) {
+            cart.splice(i, 1);
+            openCart();
+            updateCartCount();
+        }
+
+        function closeCart() {
+            document.getElementById('cart-modal').style.display = 'none';
+        }
+
+        function checkout() {
+            if (cart.length === 0) return alert('Carrinho vazio!');
+            const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+            db.addSale({
+                date: new Date().toISOString(),
+                items: cart.map(i => ({ id: i.id, quantity: i.quantity })),
+                total
+            });
+            db.setClients(db.getClients() + 1);
+            alert(`Compra finalizada! R$${total.toFixed(2)}`);
+            cart = [];
+            updateCartCount();
+            closeCart();
+            renderDashboard();
+        }
+
+        window.onclick = e => {
+            if (e.target === document.getElementById('cart-modal')) closeCart();
+        };
+
+        // === DASHBOARD ===
+        function showStore() {
+            document.getElementById('products').style.display = 'grid';
+            document.getElementById('dashboard-section').style.display = 'none';
+            renderProducts();
+        }
+
+        function showDashboard() {
+            document.getElementById('products').style.display = 'none';
+            document.getElementById('dashboard-section').style.display = 'block';
+            renderDashboard();
+        }
+
+        function toggleDashboard() {
+            const dash = document.getElementById('dashboard-section');
+            dash.style.display === 'block' ? showStore() : showDashboard();
+        }
+
+        function renderDashboard() {
+            const sales = db.getSales();
+            const today = new Date().toISOString().split('T')[0];
+            const month = new Date().toISOString().slice(0, 7);
+
+            const salesToday = sales.filter(s => s.date.startsWith(today)).reduce((a, s) => a + s.total, 0);
+            const monthlyRevenue = sales.filter(s => s.date.startsWith(month)).reduce((a, s) => a + s.total, 0);
+            const newClients = db.getClients();
+
+            document.getElementById('total-products').textContent = products.length;
+            document.getElementById('sales-today').textContent = salesToday.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('monthly-revenue').textContent = monthlyRevenue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('new-clients').textContent = newClients;
+
+            // Gráficos
+            const cats = { cropped: 0, shorts: 0, calcas: 0, vestidos: 0 };
+            sales.forEach(s => {
+                s.items.forEach(i => {
+                    const p = products.find(x => x.id === i.id);
+                    if (p) cats[p.category] += p.price * i.quantity;
+                });
+            });
+
+            new Chart(document.getElementById('sales-chart').getContext('2d'), {
+    type: 'bar',
+    data: {
+        labels: ['Cropped', 'Shorts', 'Calças', 'Vestidos'],
+        datasets: [{
+            label: 'Vendas (R$)',
+            data: Object.values(cats),
+            backgroundColor: 'rgba(0, 188, 212, 0.7)',
+            borderColor: '#00bcd4',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        plugins: {
+            title: {
+                display: true,
+                text: 'Vendas por Categoria',
+                font: { size: 16 }
+            }
+        },
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+            new Chart(document.getElementById('inventory-chart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['Set', 'Out'],
+                    datasets: [{
+                        label: 'Estoque',
+                        data: [15, products.length],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    plugins: { title: { display: true, text: 'Nível de Estoque', font: { size: 16 } } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        // === INICIALIZAÇÃO: DASHBOARD ABERTO DIRETO ===
+        renderProducts();
+        showDashboard(); // Abre o dashboard ao carregar
+    </script>
+</body>
+</html>
